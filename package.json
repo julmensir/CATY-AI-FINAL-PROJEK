@@ -1,6 +1,6 @@
 {
   "name": "CATY",
-  "version": "2.1.0",
+  "version": "1.0.0",
   "description": "CATY - Asisten Virtual Kemantren Tegalrejo dengan Knowledge Graph, Anti-Halusinasi, Auto-Learning, Feedback, dan Multi-Provider AI",
   "main": "index.js",
   "type": "module",
