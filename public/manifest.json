@@ -1,0 +1,25 @@
+{
+  "name": "CATY - CHAT AI TEGALREJO YOGYAKARTA",
+  "short_name": "CATY",
+  "description": "Asisten virtual Kemantren Tegalrejo untuk layanan administrasi warga.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/uploads/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/uploads/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

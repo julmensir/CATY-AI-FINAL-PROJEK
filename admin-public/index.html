@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d47a1">
+  <title>CATY - Admin Dashboard</title>
+  <link rel="manifest" href="/admin/manifest-admin.json">
+  <link rel="icon" type="image/png" href="/uploads/logo.png">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="/admin/style-admin.css">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page page-center" style="display:none;">
+  <div class="container container-tight py-4">
+    <div class="text-center mb-4 login-brand-section">
+      <div class="login-logo-wrap">
+        <div id="loginLogo" class="login-logo-img">S</div>
+      </div>
+      <h1 class="mt-3 mb-1" id="loginTitle">CATY</h1>
+      <p class="text-secondary mb-0 login-subtitle">Admin Dashboard</p>
+    </div>
+    <div class="card card-md login-card">
+      <div class="card-body">
+        <form onsubmit="doLogin(event)" autocomplete="off">
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <div class="input-icon-wrap">
+              <i class="ti ti-user input-icon-left"></i>
+              <input type="text" id="loginUsername" class="form-control login-input" placeholder="Masukkan username" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <i class="ti ti-lock input-icon-left"></i>
+              <input type="password" id="loginPassword" class="form-control login-input" placeholder="Masukkan password" autocomplete="current-password" required>
+              <button type="button" class="password-toggle" id="passwordToggle" tabindex="-1" aria-label="Toggle password visibility">
+                <i class="ti ti-eye-off" id="passwordToggleIcon"></i>
+              </button>
+            </div>
+          </div>
+          <div id="loginError" class="alert alert-danger" style="display:none;"></div>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100 login-submit-btn">
+              <i class="ti ti-login me-2"></i>Login
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <a href="/" class="login-back-link"><i class="ti ti-arrow-left me-1"></i> Ke Halaman Warga</a>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="adminPage" class="page" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark" id="adminSidebar">
+    <div class="container-fluid position-relative">
+      <!-- TOMBOL PIN (Opsional) -->
+      <div class="sidebar-pin-container">
+        <button class="sidebar-pin-btn" id="sidebarPinBtn" onclick="togglePinSidebar()" title="Sematkan Sidebar">
+          <i class="ti ti-pin" id="pinIcon"></i>
+        </button>
+      </div>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <h1 class="navbar-brand navbar-brand-autodark">
+        <a href="#" class="d-flex align-items-center text-decoration-none">
+          <div id="sidebarLogo" class="sidebar-logo-img">S</div>
+          <div class="ms-2">
+            <div class="fw-bold" id="sidebarAiName">CATY</div>
+            <div class="text-secondary small">Admin Panel</div>
+          </div>
+        </a>
+      </h1>
+
+      <div class="collapse navbar-collapse" id="sidebar-menu">
+        <ul class="navbar-nav pt-lg-3">
+          <!-- MENU UTAMA -->
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-page="dashboard">
+              <span class="nav-link-icon"><i class="ti ti-dashboard"></i></span>
+              <span class="nav-link-title">Dashboard</span>
+            </a>
+          </li>
+
+          <!-- MENU: PROVIDER -->
+          <li class="nav-item has-submenu">
+            <a class="nav-link submenu-toggle" href="#">
+              <span class="nav-link-icon"><i class="ti ti-cloud"></i></span>
+              <span class="nav-link-title">Provider AI</span>
+              <span class="badge bg-blue text-white ms-2" id="badgeProviders">0</span>
+              <span class="nav-link-arrow ms-auto"><i class="ti ti-chevron-down"></i></span>
+            </a>
+            <ul class="submenu-list">
+              <li><a class="nav-link" href="#" data-page="providers"><span class="nav-link-title">Semua Provider</span></a></li>
+            </ul>
+          </li>
+
+          <!-- MENU: PENGETAHUAN -->
+          <li class="nav-item has-submenu">
+            <a class="nav-link submenu-toggle" href="#">
+              <span class="nav-link-icon"><i class="ti ti-book"></i></span>
+              <span class="nav-link-title">Pengetahuan</span>
+              <span class="nav-link-arrow ms-auto"><i class="ti ti-chevron-down"></i></span>
+            </a>
+            <ul class="submenu-list">
+              <li><a class="nav-link" href="#" data-page="knowledge"><span class="nav-link-title">Buku Pengetahuan</span><span class="badge bg-green text-white ms-auto" id="badgeKnowledge">0</span></a></li>
+              <li><a class="nav-link" href="#" data-page="graph"><span class="nav-link-title">Knowledge Graph</span><span class="badge bg-purple text-white ms-auto" id="badgeGraph">0</span></a></li>
+              <li><a class="nav-link" href="#" data-page="memory"><span class="nav-link-title">Memori AI</span><span class="badge bg-purple text-white ms-auto" id="badgeMemory">0</span></a></li>
+            </ul>
+          </li>
+
+          <!-- MENU: MONITORING -->
+          <li class="nav-item has-submenu">
+            <a class="nav-link submenu-toggle" href="#">
+              <span class="nav-link-icon"><i class="ti ti-activity"></i></span>
+              <span class="nav-link-title">Monitoring</span>
+              <span class="nav-link-arrow ms-auto"><i class="ti ti-chevron-down"></i></span>
+            </a>
+            <ul class="submenu-list">
+              <li><a class="nav-link" href="#" data-page="inbox"><span class="nav-link-title">Tak Terjawab</span><span class="badge bg-red text-white ms-auto" id="badgeInbox">0</span></a></li>
+              <li><a class="nav-link" href="#" data-page="feedback"><span class="nav-link-title">Feedback & Akurasi</span></a></li>
+              <li><a class="nav-link" href="#" data-page="report"><span class="nav-link-title">Laporan</span></a></li>
+              <li><a class="nav-link" href="#" data-page="sessions"><span class="nav-link-title">Percakapan</span><span class="badge bg-blue text-white ms-auto" id="badgeSessions">0</span></a></li>
+              <li><a class="nav-link" href="#" data-page="notifications"><span class="nav-link-title">Notifikasi</span></a></li>
+            </ul>
+          </li>
+
+          <!-- MENU: SISTEM -->
+          <li class="nav-item has-submenu">
+            <a class="nav-link submenu-toggle" href="#">
+              <span class="nav-link-icon"><i class="ti ti-server"></i></span>
+              <span class="nav-link-title">Sistem</span>
+              <span class="nav-link-arrow ms-auto"><i class="ti ti-chevron-down"></i></span>
+            </a>
+            <ul class="submenu-list">
+              <!-- Removed Backup sidebar link -->
+            </ul>
+          </li>
+
+          <!-- MENU: KONFIGURASI (Dipindah ke bawah) -->
+          <li class="nav-item has-submenu">
+            <a class="nav-link submenu-toggle" href="#">
+              <span class="nav-link-icon"><i class="ti ti-settings"></i></span>
+              <span class="nav-link-title">Konfigurasi</span>
+              <span class="nav-link-arrow ms-auto"><i class="ti ti-chevron-down"></i></span>
+            </a>
+            <ul class="submenu-list">
+              <li><a class="nav-link" href="#" data-page="settings"><span class="nav-link-title">Identitas</span></a></li>
+              <li><a class="nav-link" href="#" data-page="prompt"><span class="nav-link-title">Prompt AI</span></a></li>
+              <li><a class="nav-link" href="#" data-page="security"><span class="nav-link-title">Keamanan</span></a></li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="sidebar-footer-tabler">
+          <div class="sidebar-user-card">
+            <div class="user-avatar"><i class="ti ti-user"></i></div>
+            <div class="user-info">
+              <div class="user-label">Masuk sebagai</div>
+              <div class="user-name" id="adminUsername">admin</div>
+            </div>
+          </div>
+          <button class="sidebar-logout-btn" onclick="doLogout()">
+            <i class="ti ti-logout"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PAGE WRAPPER -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebarMobile()"></div>
+  <div class="page-wrapper">
+
+    <!-- HEADER -->
+    <header class="navbar navbar-expand-md navbar-light d-print-none">
+      <div class="container-xl">
+        <button class="navbar-toggler" type="button" onclick="toggleSidebarMobile()" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
+          <span id="pageTitle">Dashboard</span>
+        </h1>
+        <div class="navbar-nav flex-row order-md-last">
+          <div class="nav-item d-flex me-2">
+            <button class="btn btn-icon btn-ghost-secondary" onclick="toggleDarkMode()" title="Dark Mode">
+              <i class="ti ti-moon" id="darkModeIcon"></i>
+            </button>
+          </div>
+          <div class="nav-item d-flex me-2">
+            <button class="btn btn-icon btn-ghost-secondary" onclick="refreshCurrentPage()" title="Refresh">
+              <i class="ti ti-refresh"></i>
+            </button>
+          </div>
+          <div class="nav-item dropdown">
+            <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown">
+              <span class="btn btn-icon btn-ghost-secondary position-relative">
+                <i class="ti ti-bell"></i>
+                <span class="badge bg-red text-white badge-notification" id="notifBadge" style="display:none;">0</span>
+              </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow" style="width: 360px;">
+              <div class="dropdown-header d-flex justify-content-between align-items-center">
+                <span><i class="ti ti-bell me-1"></i> Notifikasi</span>
+                <div>
+                  <button class="btn btn-sm btn-ghost-secondary" onclick="markAllRead()" title="Tandai dibaca"><i class="ti ti-check"></i></button>
+                  <button class="btn btn-sm btn-ghost-danger" onclick="clearNotifications()" title="Hapus"><i class="ti ti-trash"></i></button>
+                </div>
+              </div>
+              <div class="list-group list-group-flush" id="notifBody" style="max-height: 400px; overflow-y: auto;">
+                <div class="text-center text-secondary py-4">Belum ada notifikasi</div>
+              </div>
+              <div class="dropdown-footer text-center">
+                <a href="#" onclick="showPage('notifications'); return false;">Lihat Semua</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE BODY -->
+    <div class="page-body">
+      <div class="container-xl">
+
+        <!-- ============================================================
+        PAGE: DASHBOARD
+        ============================================================ -->
+        <div class="page-section active" id="page-dashboard">
+          <div class="card card-lg mb-3 hero-card">
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-md">
+                  <div class="text-secondary small mb-1" id="dashGreeting">Selamat Datang 👋</div>
+                  <h1 class="mb-1">Dashboard <span id="dashAiName">CATY</span></h1>
+                  <p class="text-secondary mb-0">Statistik realtime aktivitas AI Anda</p>
+                </div>
+                <div class="col-md-auto mt-3 mt-md-0">
+                  <div class="d-flex gap-2">
+                    <div class="clock-card">
+                      <div class="clock-icon"><i class="ti ti-clock"></i></div>
+                      <div class="clock-content">
+                        <div class="clock-time" id="liveClock">--:--:--</div>
+                        <div class="clock-label" id="liveDate">Memuat...</div>
+                      </div>
+                    </div>
+                    <div class="clock-card">
+                      <div class="clock-icon uptime"><i class="ti ti-server"></i></div>
+                      <div class="clock-content">
+                        <div class="clock-time" id="dashUptime">-</div>
+                        <div class="clock-label">Uptime Server</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="text-secondary small fw-bold"><i class="ti ti-calendar"></i> Periode:</span>
+            <div class="btn-group" role="group">
+              <button class="btn btn-sm btn-outline-primary dash-period-btn active" data-period="1d" onclick="changePeriod('1d')">24 Jam</button>
+              <button class="btn btn-sm btn-outline-primary dash-period-btn" data-period="7d" onclick="changePeriod('7d')">7 Hari</button>
+              <button class="btn btn-sm btn-outline-primary dash-period-btn" data-period="30d" onclick="changePeriod('30d')">30 Hari</button>
+              <button class="btn btn-sm btn-outline-primary dash-period-btn" data-period="90d" onclick="changePeriod('90d')">90 Hari</button>
+              <button class="btn btn-sm btn-outline-primary dash-period-btn" data-period="1y" onclick="changePeriod('1y')">1 Tahun</button>
+            </div>
+          </div>
+
+          <div class="row row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+              <div class="card kpi-card" onclick="showPage('providers')">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="kpi-icon bg-blue-lt"><i class="ti ti-cloud"></i></span>
+                    <div class="ms-2 text-secondary small text-uppercase fw-bold">Provider AI</div>
+                  </div>
+                  <div class="h1 mb-1" id="kpiProviders">0</div>
+                  <div class="text-secondary small" id="kpiProvidersSub">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card kpi-card" onclick="showPage('knowledge')">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="kpi-icon bg-green-lt"><i class="ti ti-book"></i></span>
+                    <div class="ms-2 text-secondary small text-uppercase fw-bold">Pengetahuan</div>
+                  </div>
+                  <div class="h1 mb-1" id="kpiKnowledge">0</div>
+                  <div class="text-secondary small" id="kpiKnowledgeSub">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card kpi-card" onclick="showPage('memory')">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="kpi-icon bg-purple-lt"><i class="ti ti-brain"></i></span>
+                    <div class="ms-2 text-secondary small text-uppercase fw-bold">Memori AI</div>
+                  </div>
+                  <div class="h1 mb-1" id="kpiMemory">0</div>
+                  <div class="text-secondary small" id="kpiMemorySub">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card kpi-card" onclick="showPage('sessions')">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="kpi-icon bg-orange-lt"><i class="ti ti-messages"></i></span>
+                    <div class="ms-2 text-secondary small text-uppercase fw-bold">Sesi Aktif</div>
+                  </div>
+                  <div class="h1 mb-1" id="kpiSessions">0</div>
+                  <div class="text-secondary small" id="kpiSessionsSub">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card kpi-card" onclick="showPage('feedback')">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="kpi-icon bg-teal-lt"><i class="ti ti-mood-smile"></i></span>
+                    <div class="ms-2 text-secondary small text-uppercase fw-bold">Kepuasan</div>
+                  </div>
+                  <div class="h1 mb-1" id="kpiSatisfaction">0%</div>
+                  <div class="text-secondary small" id="kpiSatisfactionSub">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card kpi-card" onclick="showPage('notifications')">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="kpi-icon bg-pink-lt"><i class="ti ti-bell"></i></span>
+                    <div class="ms-2 text-secondary small text-uppercase fw-bold">Notifikasi</div>
+                  </div>
+                  <div class="h1 mb-1" id="kpiNotif">0</div>
+                  <div class="text-secondary small" id="kpiNotifSub">Belum dibaca</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-chart-line me-2 text-primary"></i>Aktivitas Sesi — <span id="chartPeriodLabel">7 Hari Terakhir</span></h3>
+              <div class="card-actions">
+                <span class="badge bg-green-lt"><span class="status-dot status-dot-animated bg-green me-1"></span>Live</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="sessionsChart" style="min-height: 320px; position: relative;"></div>
+            </div>
+          </div>
+
+          <div class="row row-cards mb-3">
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-chart-donut me-2 text-primary"></i>Distribusi Sumber Jawaban</h3>
+                </div>
+                <div class="card-body">
+                  <div id="sourceChart" style="min-height: 280px; position: relative;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-flame me-2 text-orange"></i>Topik Populer</h3>
+                  <div class="card-actions">
+                    <button class="btn btn-sm" onclick="showPage('inbox')">Lihat Semua</button>
+                  </div>
+                </div>
+                <div class="card-body" id="topTopicsList">
+                  <div class="text-center text-secondary py-4">Memuat...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row row-cards mb-3">
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-mood-smile me-2 text-green"></i>Tren Feedback</h3>
+                </div>
+                <div class="card-body">
+                  <div id="feedbackTrendChart" style="min-height: 280px; position: relative;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-heartbeat me-2 text-red"></i>Provider Health</h3>
+                </div>
+                <div class="card-body" id="providerHealthList">
+                  <div class="text-center text-secondary py-4">Memuat...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row row-cards mb-3">
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-tags me-2 text-purple"></i>Kategori Pertanyaan</h3>
+                </div>
+                <div class="card-body">
+                  <div id="categoryChart" style="min-height: 280px; position: relative;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-alert-triangle me-2 text-yellow"></i>Perlu Perhatian</h3>
+                </div>
+                <div class="card-body" id="learningHighlight">
+                  <div class="text-center text-secondary py-4">Memuat...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-bolt me-2 text-yellow"></i>Aksi Cepat</h3>
+            </div>
+            <div class="card-body">
+              <div class="row row-cards">
+                <div class="col-6 col-md-4 col-lg-2">
+                  <button class="btn btn-ghost-primary w-100 modern-quick-btn" onclick="showPage('inbox')">
+                    <i class="ti ti-inbox d-block mb-1" style="font-size: 24px;"></i>
+                    <span class="small">Pertanyaan</span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                  <button class="btn btn-ghost-green w-100 modern-quick-btn" onclick="showPage('knowledge')">
+                    <i class="ti ti-upload d-block mb-1" style="font-size: 24px;"></i>
+                    <span class="small">Upload</span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                  <button class="btn btn-ghost-purple w-100 modern-quick-btn" onclick="showPage('graph')">
+                    <i class="ti ti-hierarchy-3 d-block mb-1" style="font-size: 24px;"></i>
+                    <span class="small">Graph</span>
+                  </button>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                  <button class="btn btn-ghost-orange w-100 modern-quick-btn" onclick="showPage('providers')">
+                    <i class="ti ti-cloud d-block mb-1" style="font-size: 24px;"></i>
+                    <span class="small">Provider</span>
+                  </button>
+                </div>
+                <!-- Removed Backup quick button -->
+                <div class="col-6 col-md-4 col-lg-2">
+                  <button class="btn btn-ghost-blue w-100 modern-quick-btn" onclick="showPage('security')">
+                    <i class="ti ti-shield d-block mb-1" style="font-size: 24px;"></i>
+                    <span class="small">Keamanan</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: IDENTITAS APLIKASI (GABUNGAN)
+        ============================================================ -->
+        <div class="page-section" id="page-settings" style="display:none;">
+          <div class="row row-cards">
+            <!-- 1. IDENTITAS AI -->
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-id me-2"></i>Identitas AI</h3>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Nama AI</label>
+                    <input type="text" id="cfg-aiName" class="form-control" placeholder="CATY">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Tagline</label>
+                    <input type="text" id="cfg-tagline" class="form-control" placeholder="Asisten Virtual">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Pesan Sambutan</label>
+                    <textarea id="cfg-welcomeMessage" class="form-control" rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. KONTAK & INFO -->
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-address-book me-2"></i>Kontak & Info</h3>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Alamat</label>
+                    <input type="text" id="cfg-contact-address" class="form-control">
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Telepon</label>
+                      <input type="text" id="cfg-contact-phone" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">WhatsApp</label>
+                      <input type="text" id="cfg-contact-whatsapp" class="form-control">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Email</label>
+                      <input type="email" id="cfg-contact-email" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Jam Pelayanan</label>
+                      <input type="text" id="cfg-contact-hours" class="form-control">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. LOGO & BRANDING -->
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-photo me-2"></i>Logo Aplikasi</h3>
+                </div>
+                <div class="card-body">
+                  <p class="text-secondary small">Upload logo sekali, otomatis dipakai di chat header, login, sidebar, favicon.</p>
+                  <div class="d-flex align-items-center gap-3">
+                    <div id="logoPreviewBox" class="logo-preview-tabler">
+                      <i class="ti ti-photo text-secondary" style="font-size: 40px;"></i>
+                    </div>
+                    <div>
+                      <input type="file" id="logoFile" accept="image/*" style="display:none;" onchange="uploadLogo()">
+                      <button class="btn btn-primary me-2" onclick="document.getElementById('logoFile').click()">
+                        <i class="ti ti-upload me-1"></i> Pilih File
+                      </button>
+                      <button class="btn btn-outline-danger" onclick="deleteLogo()">
+                        <i class="ti ti-trash me-1"></i> Hapus
+                      </button>
+                      <div id="logoStatus" class="mt-2 small"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. WARNA TEMA -->
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-palette me-2"></i>Warna Tema</h3>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Warna Utama</label>
+                      <div class="input-group">
+                        <input type="color" id="theme-primary" class="form-control form-control-color" value="#0d47a1" onchange="previewTheme()">
+                        <input type="text" id="theme-primary-text" class="form-control" value="#0d47a1" oninput="syncColorFromText('primary')">
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Warna Gelap</label>
+                      <div class="input-group">
+                        <input type="color" id="theme-primaryDark" class="form-control form-control-color" value="#0a3a8a" onchange="previewTheme()">
+                        <input type="text" id="theme-primaryDark-text" class="form-control" value="#0a3a8a" oninput="syncColorFromText('primaryDark')">
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Warna Aksen</label>
+                      <div class="input-group">
+                        <input type="color" id="theme-accent" class="form-control form-control-color" value="#ec4899" onchange="previewTheme()">
+                        <input type="text" id="theme-accent-text" class="form-control" value="#ec4899" oninput="syncColorFromText('accent')">
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Sidebar Awal</label>
+                      <div class="input-group">
+                        <input type="color" id="theme-sidebarStart" class="form-control form-control-color" value="#0a3a8a" onchange="previewTheme()">
+                        <input type="text" id="theme-sidebarStart-text" class="form-control" value="#0a3a8a" oninput="syncColorFromText('sidebarStart')">
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Sidebar Akhir</label>
+                      <div class="input-group">
+                        <input type="color" id="theme-sidebarEnd" class="form-control form-control-color" value="#0d47a1" onchange="previewTheme()">
+                        <input type="text" id="theme-sidebarEnd-text" class="form-control" value="#0d47a1" oninput="syncColorFromText('sidebarEnd')">
+                      </div>
+                    </div>
+                  </div>
+                  <label class="form-label mt-2">Preset Cepat:</label>
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="btn btn-sm btn-outline-primary" onclick="applyPreset('default')">Biru</button>
+                    <button class="btn btn-sm btn-outline-dark" onclick="applyPreset('dark')">Dark</button>
+                    <button class="btn btn-sm btn-outline-green" onclick="applyPreset('green')">Hijau</button>
+                    <button class="btn btn-sm btn-outline-purple" onclick="applyPreset('purple')">Ungu</button>
+                    <button class="btn btn-sm btn-outline-red" onclick="applyPreset('red')">Merah</button>
+                    <button class="btn btn-sm btn-outline-teal" onclick="applyPreset('teal')">Teal</button>
+                  </div>
+                  <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" id="themeApplyToWarga">
+                    <label class="form-check-label fw-bold" for="themeApplyToWarga">Terapkan Tema ke Halaman Warga</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TOMBOL SIMPAN SEMUA -->
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body text-end">
+                  <button class="btn btn-primary btn-lg" onclick="saveAllSettings()">
+                    <i class="ti ti-device-floppy me-1"></i> Simpan Semua Perubahan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: PROMPT
+        ============================================================ -->
+        <div class="page-section" id="page-prompt" style="display:none;">
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-terminal me-2"></i>System Instruction</h3>
+            </div>
+            <div class="card-body">
+              <p class="text-secondary">Instruksi ini mengatur kepribadian & aturan AI.</p>
+              <textarea id="cfg-systemInstruction" class="form-control font-monospace" rows="15"></textarea>
+              <button class="btn btn-primary mt-3" onclick="savePrompt()">
+                <i class="ti ti-device-floppy me-1"></i> Simpan Prompt
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-checklist me-2"></i>Link Survei Kepuasan</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="surveyEnabled">
+                <label class="form-check-label" for="surveyEnabled">Aktifkan popup survei otomatis</label>
+              </div>
+              <div class="row">
+                <div class="col-md-8 mb-3">
+                  <label class="form-label">Link Survei</label>
+                  <input type="url" id="cfg-surveyLink" class="form-control" placeholder="https://forms.gle/...">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Waktu Tunggu (menit)</label>
+                  <input type="number" id="cfg-surveyIdleMinutes" class="form-control" value="3" min="1" max="30">
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="saveSurveyConfig()">
+                <i class="ti ti-device-floppy me-1"></i> Simpan 
+                 Survei
+              </button>
+              <span id="surveyStatus" class="ms-2 small"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: PROVIDERS
+        ============================================================ -->
+        <div class="page-section" id="page-providers" style="display:none;">
+          <div class="alert alert-info mb-3">
+            <h4 class="alert-title"><i class="ti ti-info-circle me-2"></i>Panduan Provider Role</h4>
+            <div class="text-secondary">
+              <ul class="mb-0">
+                <li><strong>chat</strong> — Provider untuk menjawab pertanyaan user</li>
+                <li><strong>embedding</strong> — Provider untuk RAG semantic</li>
+                <li><strong>enrichment</strong> — Provider untuk ekstrak triple ke Knowledge Graph</li>
+                <li><strong>query-rewriter</strong> — Provider untuk rewrite pertanyaan user</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-plus me-2"></i>Tambah Provider AI</h3>
+            </div>
+            <div class="card-body">
+              <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item">
+                  <a class="nav-link active" data-bs-toggle="tab" href="#providerBuiltin">Provider Terdaftar</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" data-bs-toggle="tab" href="#providerCustom">Provider Custom</a>
+                </li>
+              </ul>
+              <div class="tab-content">
+                <div class="tab-pane active" id="providerBuiltin">
+                  <div class="row">
+                    <div class="col-12 mb-3">
+                      <label class="form-label">Provider</label>
+                      <select id="newProviderName" class="form-select">
+                        <option value="gemini">Gemini (Google)</option>
+                        <option value="groq">Groq</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="cerebras">Cerebras</option>
+                        <option value="together">Together AI</option>
+                        <option value="mistral">Mistral AI</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="fireworks">Fireworks AI</option>
+                        <option value="xai">xAI Grok</option>
+                      </select>
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label">API Key</label>
+                      <input type="password" id="newProviderKey" class="form-control" placeholder="Masukkan API key">
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label">Role</label>
+                      <div class="d-flex flex-wrap gap-3" id="newProviderRoles">
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="chat" checked><span class="form-check-label">chat</span></label>
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="embedding"><span class="form-check-label">embedding</span></label>
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="enrichment"><span class="form-check-label">enrichment</span></label>
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="query-rewriter"><span class="form-check-label">query-rewriter</span></label>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Models (pisah koma)</label>
+                      <input type="text" id="newProviderModels" class="form-control" placeholder="gemini-2.0-flash, gemini-1.5-pro">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Embedding Models (opsional)</label>
+                      <input type="text" id="newProviderEmbeddingModels" class="form-control">
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="providerCustom">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Nama Provider *</label>
+                      <input type="text" id="customProviderName" class="form-control" placeholder="my-provider">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Display Name</label>
+                      <input type="text" id="customProviderDisplay" class="form-control">
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label">Endpoint *</label>
+                      <input type="text" id="customProviderEndpoint" class="form-control" placeholder="https://api.example.com/v1">
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label">API Key *</label>
+                      <input type="password" id="customProviderKey" class="form-control">
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label">Role</label>
+                      <div class="d-flex flex-wrap gap-3" id="customProviderRoles">
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="chat" checked><span class="form-check-label">chat</span></label>
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="embedding"><span class="form-check-label">embedding</span></label>
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="enrichment"><span class="form-check-label">enrichment</span></label>
+                        <label class="form-check"><input type="checkbox" class="form-check-input" value="query-rewriter"><span class="form-check-label">query-rewriter</span></label>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Models</label>
+                      <input type="text" id="customProviderModels" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Embedding Models</label>
+                      <input type="text" id="customProviderEmbeddingModels" class="form-control">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3">
+                <button class="btn btn-primary" onclick="addProvider()">
+                  <i class="ti ti-plus me-1"></i> Tambah Provider
+                </button>
+                <span id="addProviderStatus" class="ms-2 small"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-list me-2"></i>Daftar Provider</h3>
+            </div>
+            <div class="card-body" id="providersList">
+              <div class="text-center text-secondary py-4">Belum ada provider</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: KNOWLEDGE
+        ============================================================ -->
+        <div class="page-section" id="page-knowledge" style="display:none;">
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-upload me-2"></i>Upload File Pengetahuan</h3>
+            </div>
+            <div class="card-body">
+              <p class="text-secondary">Format: .md atau .txt</p>
+              <input type="file" id="knowledgeFile" accept=".md,.txt" style="display:none;" onchange="uploadKnowledge()">
+              <button class="btn btn-primary" onclick="document.getElementById('knowledgeFile').click()">
+                <i class="ti ti-upload me-1"></i> Upload
+              </button>
+              <button class="btn btn-outline-secondary" onclick="reloadKnowledge()">
+                <i class="ti ti-refresh me-1"></i> Reload
+              </button>
+              <span id="uploadStatus" class="ms-2 small"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-files me-2"></i>File Pengetahuan</h3>
+            </div>
+            <div class="card-body" id="knowledgeFilesList">
+              <div class="text-center text-secondary py-4">Belum ada file</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: GRAPH
+        ============================================================ -->
+        <div class="page-section" id="page-graph" style="display:none;">
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-hierarchy-3 me-2"></i>Knowledge Graph</h3>
+            </div>
+            <div class="card-body">
+              <div class="row mb-3">
+                <div class="col-md-3">
+                  <label class="form-label">Top N Node</label>
+                  <input type="number" id="graphLimit" class="form-control" value="200" min="10" max="1000">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Min Degree</label>
+                  <input type="number" id="graphMinDegree" class="form-control" value="1" min="1" max="100">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cari Node</label>
+                  <input type="text" id="graphSearch" class="form-control" placeholder="Ketik nama...">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                  <button class="btn btn-primary w-100" onclick="loadGraphVisualization()">
+                    <i class="ti ti-refresh"></i> Refresh
+                  </button>
+                </div>
+              </div>
+              <div id="graphStats" class="alert alert-info mb-3" style="display:none;"></div>
+              <div class="graph-container-tabler" id="graphContainer" style="height: 550px; background: #f8f9fa; border-radius: 8px;"></div>
+            </div>
+          </div>
+          <div class="card mb-3" id="graphNodeDetail" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-circle me-2"></i>Detail Node: <span id="graphNodeName"></span></h3>
+              <div class="card-actions">
+                <button class="btn btn-sm" onclick="closeGraphNodeDetail()"><i class="ti ti-x"></i></button>
+              </div>
+            </div>
+            <div class="card-body" id="graphNodeBody"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-wand me-2"></i>Semantic Enrichment</h3>
+            </div>
+            <div class="card-body">
+              <div class="alert alert-warning">
+                <i class="ti ti-bulb me-2"></i>
+                <strong>Gunakan AI untuk ekstrak relasi (triple).</strong>
+                <p class="mb-0 small">Proses ini memakan token API dan berjalan di background.</p>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <input type="number" id="enrichMaxChunks" class="form-control" value="30" min="1" max="100" style="max-width: 100px;">
+                <button class="btn btn-primary" id="enrichBtn" onclick="startEnrich()">
+                  <i class="ti ti-player-play me-1"></i> Mulai Enrich
+                </button>
+              </div>
+              <div class="mt-2 small" id="enrichStatus"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: INBOX
+        ============================================================ -->
+        <div class="page-section" id="page-inbox" style="display:none;">
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-inbox me-2"></i>Pertanyaan Warga</h3>
+              <div class="card-actions">
+                <button class="btn btn-sm" onclick="loadPertanyaanWarga()"><i class="ti ti-refresh"></i> Refresh</button>
+                <button class="btn btn-sm" onclick="clearInboxResolved()"><i class="ti ti-brush"></i> Hapus Selesai</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearInboxAll()"><i class="ti ti-trash"></i> Hapus Semua</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="nav nav-tabs mb-3">
+                <li class="nav-item">
+                  <a class="nav-link active" data-inbox-tab="all" onclick="switchInboxTab('all')">
+                    <i class="ti ti-list me-1"></i> Semua <span class="badge bg-blue ms-1" id="inboxTabAllCount">0</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" data-inbox-tab="priority" onclick="switchInboxTab('priority')">
+                    <i class="ti ti-flame me-1"></i> Prioritas <span class="badge bg-orange ms-1" id="inboxTabPriorityCount">0</span>
+                  </a>
+                </li>
+              </ul>
+              <div id="inboxList">
+                <div class="text-center text-secondary py-4">Memuat...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: FEEDBACK
+        ============================================================ -->
+        <div class="page-section" id="page-feedback" style="display:none;">
+          <div class="row row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+              <div class="card"><div class="card-body text-center">
+                <div class="h1 mb-1" id="fbTotal">0</div>
+                <div class="text-secondary small">Total Feedback</div>
+              </div></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card"><div class="card-body text-center">
+                <div class="h1 mb-1 text-green" id="fbGood">0</div>
+                <div class="text-secondary small">👍 Bagus</div>
+              </div></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card"><div class="card-body text-center">
+                <div class="h1 mb-1 text-red" id="fbBad">0</div>
+                <div class="text-secondary small">👎 Kurang</div>
+              </div></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card"><div class="card-body text-center">
+                <div class="h1 mb-1 text-purple" id="fbSatisfaction">0%</div>
+                <div class="text-secondary small">Kepuasan</div>
+              </div></div>
+            </div>
+          </div>
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-chart-pie me-2"></i>Analitik</h3>
+            </div>
+            <div class="card-body">
+              <div class="row row-cards mb-3">
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm"><div class="card-body text-center">
+                    <div class="h3 mb-0" id="anTotalChats">0</div>
+                    <div class="text-secondary small">Total Chat</div>
+                  </div></div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm"><div class="card-body text-center">
+                    <div class="h3 mb-0 text-green" id="anTotalAnswers">0</div>
+                    <div class="text-secondary small">Jawaban</div>
+                  </div></div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm"><div class="card-body text-center">
+                    <div class="h3 mb-0 text-red" id="anRefusals">0</div>
+                    <div class="text-secondary small">Penolakan</div>
+                  </div></div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm"><div class="card-body text-center">
+                    <div class="h3 mb-0 text-purple" id="anAccuracy">0%</div>
+                    <div class="text-secondary small">Akurasi</div>
+                  </div></div>
+                </div>
+              </div>
+              <div class="row row-cards">
+                <div class="col-lg-6">
+                  <div class="card">
+                    <div class="card-header"><h3 class="card-title">Kepuasan User</h3></div>
+                    <div class="card-body">
+                      <div id="feedbackPieChart" style="min-height: 260px; position: relative;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="card">
+                    <div class="card-header"><h3 class="card-title">Tren 7 Hari</h3></div>
+                    <div class="card-body">
+                      <div id="feedbackChart" style="min-height: 260px; position: relative;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Feedback List</h3>
+              <div class="card-actions">
+                <button class="btn btn-sm" onclick="loadFeedback()"><i class="ti ti-refresh"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearFeedback()"><i class="ti ti-trash"></i></button>
+                <button class="btn btn-sm btn-outline-warning" onclick="clearAnalytics()"><i class="ti ti-rotate"></i></button>
+              </div>
+            </div>
+            <div class="card-body" id="feedbackList">
+              <div class="text-center text-secondary py-4">Memuat...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: MEMORY
+        ============================================================ -->
+        <div class="page-section" id="page-memory" style="display:none;">
+          <div class="row row-cards mb-3">
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-brain me-2"></i>Pengaturan Memori</h3>
+                </div>
+                <div class="card-body">
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="memoryEnabled" checked>
+                    <label class="form-check-label">Aktifkan memori otomatis</label>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Min skor pakai memori</label>
+                      <input type="number" id="memoryMinScore" class="form-control" value="75" min="0" max="100">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Min skor simpan baru</label>
+                      <input type="number" id="memorySaveThreshold" class="form-control" value="55" min="0" max="100">
+                    </div>
+                  </div>
+                  <button class="btn btn-primary" onclick="saveMemorySettings()">
+                    <i class="ti ti-device-floppy me-1"></i> Simpan
+                  </button>
+                  <button class="btn btn-outline-secondary" onclick="reloadMemory()">
+                    <i class="ti ti-refresh me-1"></i> Reload
+                  </button>
+                  <button class="btn btn-outline-danger" onclick="clearMemory()">
+                    <i class="ti ti-trash me-1"></i> Hapus Semua
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h3 class="card-title"><i class="ti ti-message me-2"></i>Konteks Percakapan</h3>
+                </div>
+                <div class="card-body">
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="convEnabled" checked>
+                    <label class="form-check-label">Aktifkan konteks percakapan</label>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Pesan diingat</label>
+                      <input type="number" id="convSize" class="form-control" value="20" min="5" max="50">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Rate limit per-sesi</label>
+                      <input type="number" id="rateLimitPerSession" class="form-control" value="20" min="5" max="100">
+                    </div>
+                  </div>
+                  <button class="btn btn-primary" onclick="saveConversationSettings()">
+                    <i class="ti ti-device-floppy me-1"></i> Simpan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-list me-2"></i>Daftar Memori</h3>
+              <div class="card-actions">
+                <button class="btn btn-sm" onclick="loadMemoryList()"><i class="ti ti-refresh"></i> Refresh</button>
+              </div>
+            </div>
+            <div class="card-body" id="memoryList">
+              <div class="text-center text-secondary py-4">Memuat...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: LAPORAN
+        ============================================================ -->
+        <div class="page-section" id="page-report" style="display:none;">
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-calendar-stats me-2"></i>Filter Periode Laporan</h3>
+              <div class="card-actions">
+                <button class="btn btn-sm btn-outline-secondary" onclick="printReport()" title="Print browser"><i class="ti ti-printer me-1"></i> Print</button>
+                <button class="btn btn-sm btn-danger" onclick="openPdfModal()" title="Cetak PDF"><i class="ti ti-file-type-pdf me-1"></i> Cetak PDF</button>
+                <button class="btn btn-sm btn-primary" onclick="loadReport()"><i class="ti ti-refresh me-1"></i> Refresh</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- SaaS-Style Filter Bar -->
+              <div class="saas-filter-bar">
+                <div class="saas-filter-group">
+                  <span class="saas-filter-label"><i class="ti ti-filter me-1"></i> Periode:</span>
+                  <div class="saas-pills">
+                    <button type="button" class="saas-pill" data-period="today" onclick="setFilterPeriod('today', this)">Hari Ini</button>
+                    <button type="button" class="saas-pill" data-period="7d" onclick="setFilterPeriod('7d', this)">7 Hari</button>
+                    <button type="button" class="saas-pill active" data-period="30d" onclick="setFilterPeriod('30d', this)">30 Hari</button>
+                    <button type="button" class="saas-pill" data-period="1y" onclick="setFilterPeriod('1y', this)">1 Tahun</button>
+                    <button type="button" class="saas-pill" data-period="custom" onclick="setFilterPeriod('custom', this)">Custom</button>
+                  </div>
+                </div>
+
+                <!-- Input Tanggal Custom (Otomatis Muncul) -->
+                <div id="saasCustomRange" class="saas-custom-range">
+                  <input type="date" id="reportFrom" class="saas-input-date">
+                  <span class="saas-separator">—</span>
+                  <input type="date" id="reportTo" class="saas-input-date">
+                  <button class="saas-btn-apply" onclick="loadReport()"><i class="ti ti-check"></i></button>
+                </div>
+
+                <!-- Info Periode Aktif -->
+                <div class="saas-active-info">
+                  <i class="ti ti-calendar-event me-1"></i>
+                  <span id="reportRangeDisplay">-</span>
+                </div>
+                
+                <!-- Dropdown asli disembunyikan (untuk kompatibilitas JS lama) -->
+                <select id="reportRange" style="display:none;">
+                    <option value="today">Hari Ini</option>
+                    <option value="7d">7 Hari Terakhir</option>
+                    <option value="30d" selected>30 Hari Terakhir</option>
+                    <option value="90d">90 Hari Terakhir</option>
+                    <option value="1y">1 Tahun Terakhir</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="reportOverview">
+            <div class="text-center text-secondary py-4"><i class="ti ti-loader-2 ti-spin"></i> Memuat laporan...</div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-chart-line me-2 text-primary"></i>Aktivitas Harian</h3>
+            </div>
+            <div class="card-body">
+              <div id="reportChart" style="min-height: 320px; position: relative;"></div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-chart-donut me-2 text-orange"></i>Distribusi Sumber Jawaban</h3>
+            </div>
+            <div class="card-body">
+              <div id="reportSourceChart" style="min-height: 320px; position: relative;"></div>
+            </div>
+          </div>
+
+          <div class="row row-cards mb-3">
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header"><h3 class="card-title"><i class="ti ti-flame me-2 text-orange"></i>Topik Populer</h3></div>
+                <div class="card-body" id="reportTopTopics"><div class="text-center text-secondary py-4">Memuat...</div></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header"><h3 class="card-title"><i class="ti ti-tags me-2 text-purple"></i>Kategori Pertanyaan</h3></div>
+                <div class="card-body"><div id="reportCategoryChart" style="min-height: 280px; position: relative;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row row-cards mb-3">
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header"><h3 class="card-title"><i class="ti ti-book me-2 text-cyan"></i>Pengetahuan</h3></div>
+                <div class="card-body" id="reportKnowledge"><div class="text-center text-secondary py-3">Memuat...</div></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card h-100">
+                <div class="card-header"><h3 class="card-title"><i class="ti ti-brain me-2 text-purple"></i>Memori AI</h3></div>
+                <div class="card-body" id="reportMemory"><div class="text-center text-secondary py-3">Memuat...</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-cloud me-2 text-teal"></i>Provider AI</h3></div>
+            <div class="card-body" id="reportProviders"><div class="text-center text-secondary py-3">Memuat...</div></div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-messages me-2 text-blue"></i>Detail Sesi</h3></div>
+            <div class="card-body" id="reportSessions"><div class="text-center text-secondary py-3">Memuat...</div></div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-help-circle me-2 text-orange"></i>Detail Pertanyaan Warga</h3></div>
+            <div class="card-body" id="reportUnanswered"><div class="text-center text-secondary py-3">Memuat...</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-mood-smile me-2 text-green"></i>Detail Feedback</h3></div>
+            <div class="card-body" id="reportFeedback"><div class="text-center text-secondary py-3">Memuat...</div></div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: SESSIONS
+        ============================================================ -->
+        <div class="page-section" id="page-sessions" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-messages me-2"></i>Percakapan Aktif</h3>
+              <div class="card-actions">
+                <button class="btn btn-sm" onclick="loadSessions()"><i class="ti ti-refresh"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearSessions()"><i class="ti ti-trash"></i> Hapus Semua</button>
+              </div>
+            </div>
+            <div class="card-body" id="sessionsList">
+              <div class="text-center text-secondary py-4">Memuat...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: NOTIFICATIONS
+        ============================================================ -->
+        <div class="page-section" id="page-notifications" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-bell me-2"></i>Notifikasi Sistem</h3>
+              <div class="card-actions">
+                <button class="btn btn-sm" onclick="loadNotifications()"><i class="ti ti-refresh"></i></button>
+                <button class="btn btn-sm" onclick="markAllRead()"><i class="ti ti-check"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="clearNotifications()"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+            <div class="card-body" id="notificationsList">
+              <div class="text-center text-secondary py-4">Memuat...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================
+        PAGE: BACKUP (NONAKTIF)
+        ============================================================ -->
+
+        <!-- ============================================================
+        PAGE: SECURITY
+        ============================================================ -->
+        <div class="page-section" id="page-security" style="display:none;">
+          <div class="card mb-3">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-key me-2"></i>Ganti Password Admin</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Password Lama</label>
+                  <input type="password" id="oldPassword" class="form-control">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Password Baru (min 8 karakter)</label>
+                  <input type="password" id="newPassword" class="form-control">
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="changePassword()">
+                <i class="ti ti-device-floppy me-1"></i> Ganti Password
+              </button>
+              <span id="passwordStatus" class="ms-2 small"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="ti ti-shield me-2"></i>Info Keamanan</h3>
+            </div>
+            <div class="card-body">
+              <ul class="list-unstyled mb-0">
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Login pakai JWT (30 hari) + bcrypt</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Sesi login tersimpan</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>API key terenkripsi AES-256-GCM</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Backup dienkripsi AES-256</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Multi-provider fallback</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Provider Role System</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>RAG Hybrid (BM25 + Embedding + RRF)</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Knowledge Graph aktif</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Helmet (Proteksi HTTP Header)</li>
+                <li class="mb-2"><i class="ti ti-check text-green me-2"></i>Backup Database (pg_dump)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="footer footer-transparent d-print-none">
+      <div class="container-xl">
+        <div class="text-center text-secondary">
+          CATY Admin Dashboard &copy; <span id="footerYear"></span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<!-- MODAL: ANSWER -->
+<div class="modal modal-blur fade" id="answerModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="ti ti-plus me-2"></i>Pertanyaan Warga</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="modal-id">
+        <input type="hidden" id="modal-source">
+        <div class="mb-3">
+          <label class="form-label">Pertanyaan Warga</label>
+          <input type="text" id="modal-question" class="form-control" readonly>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Kategori (opsional)</label>
+          <input type="text" id="modal-category" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Jawaban Lengkap *</label>
+          <textarea id="modal-answer" class="form-control" rows="6"></textarea>
+        </div>
+        <div id="modalPipelineStatus"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-link link-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-primary" id="modalSubmitBtn" onclick="submitAnswerToKnowledge()">
+          <i class="ti ti-device-floppy me-1"></i> Simpan & Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PDF -->
+<div class="modal modal-blur fade" id="pdfModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="ti ti-file-type-pdf me-2"></i>Cetak Laporan PDF</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label fw-bold">Mode Laporan</label>
+        <div class="row g-2 mb-4">
+          <div class="col-md-6">
+            <label class="form-selectgroup-item w-100" style="cursor: pointer;">
+              <input type="radio" name="pdfMode" value="quick" class="form-selectgroup-input" checked onchange="updatePdfPreview()">
+              <span class="form-selectgroup-label d-flex align-items-center p-3">
+                <span class="me-3"><span class="form-selectgroup-check"></span></span>
+                <span><strong><i class="ti ti-file-text me-1"></i> Cepat</strong><div class="text-secondary small">Ringkasan 1 halaman - semua fitur utama</div></span>
+              </span>
+            </label>
+          </div>
+          <div class="col-md-6">
+            <label class="form-selectgroup-item w-100" style="cursor: pointer;">
+              <input type="radio" name="pdfMode" value="detail" class="form-selectgroup-input" onchange="updatePdfPreview()">
+              <span class="form-selectgroup-label d-flex align-items-center p-3">
+                <span class="me-3"><span class="form-selectgroup-check"></span></span>
+                <span><strong><i class="ti ti-file-analytics me-1"></i> Detail</strong><div class="text-secondary small">Lengkap dengan semua tabel data</div></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <label class="form-label fw-bold">Section yang Disertakan</label>
+        <div class="row g-2 mb-4">
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionOverview" checked><span class="form-check-label">Ringkasan (Overview)</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionSessions" checked><span class="form-check-label">Statistik Sesi</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionFeedback" checked><span class="form-check-label">Feedback & Kepuasan</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionUnanswered" checked><span class="form-check-label">Pertanyaan Warga</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionTopTopics" checked><span class="form-check-label">Topik Populer</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionCategories" checked><span class="form-check-label">Kategori Pertanyaan</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionKnowledge" checked><span class="form-check-label">Pengetahuan</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionMemory" checked><span class="form-check-label">Memori AI</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionProviders" checked><span class="form-check-label">Provider AI</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionGraph" checked><span class="form-check-label">Knowledge Graph</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionAnalytics" checked><span class="form-check-label">Analytics</span></label></div>
+          <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" id="pdfSectionSources" checked><span class="form-check-label">Distribusi Sumber Jawaban</span></label></div>
+        </div>
+
+        <div class="alert alert-info">
+          <i class="ti ti-info-circle me-2"></i>
+          <strong>Info:</strong> PDF akan dicetak dengan <strong>data realtime</strong> periode
+          <span id="pdfPeriodInfo">-</span>. Proses membutuhkan 3-10 detik.
+        </div>
+
+        <div id="pdfProgress" style="display: none;">
+          <div class="progress mb-2">
+            <div class="progress-bar progress-bar-indeterminate bg-red"></div>
+          </div>
+          <div class="text-center text-secondary small">
+            <i class="ti ti-loader-2 ti-spin me-1"></i>
+            <span id="pdfProgressText">Menyiapkan laporan...</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-link link-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-danger" id="pdfGenerateBtn" onclick="generatePDF()">
+          <i class="ti ti-download me-1"></i> Download PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT MEMORY -->
+<div class="modal modal-blur fade" id="editMemoryModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="ti ti-edit me-2"></i>Edit Memori</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editMemoryIndex">
+        <div class="mb-3">
+          <label class="form-label">Pertanyaan *</label>
+          <input type="text" id="editMemoryQuestion" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Jawaban *</label>
+          <textarea id="editMemoryAnswer" class="form-control" rows="6"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Variasi (pisah koma)</label>
+          <input type="text" id="editMemoryVariants" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Keywords (pisah koma)</label>
+          <input type="text" id="editMemoryKeywords" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-link link-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-primary" id="editMemorySaveBtn" onclick="saveEditMemory()">
+          <i class="ti ti-device-floppy me-1"></i> Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT KNOWLEDGE -->
+<div class="modal modal-blur fade" id="editKnowledgeModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="ti ti-edit me-2"></i>Edit File: <span id="editKnowledgeFilename" class="text-primary"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <textarea id="editKnowledgeContent" class="form-control font-monospace" rows="20" style="font-size: 13px;"></textarea>
+        <div id="editKnowledgeStatus" class="mt-2 small"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-link link-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-primary" id="editKnowledgeSaveBtn" onclick="saveKnowledgeFile()">
+          <i class="ti ti-device-floppy me-1"></i> Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+<script src="/admin/script-admin.js"></script>
+<script src="/lib/cetak-laporan.js"></script>
+<script src="/admin/laporan.js"></script>
+<script src="/admin/dashboard.js"></script>
+
+<script>
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  function toggleSidebarMobile() {
+    const sidebar = document.getElementById('adminSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar || !overlay) return;
+    const isOpen = sidebar.classList.contains('show-mobile');
+    if (isOpen) {
+      sidebar.classList.remove('show-mobile');
+      overlay.classList.remove('show');
+      document.body.style.overflow = '';
+    } else {
+      sidebar.classList.add('show-mobile');
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeSidebarMobile() {
+    const sidebar = document.getElementById('adminSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (sidebar) sidebar.classList.remove('show-mobile');
+    if (overlay) overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('click', function(e) {
+    if (window.innerWidth >= 992) return;
+    const navLink = e.target.closest('.nav-link[data-page]');
+    if (navLink) setTimeout(closeSidebarMobile, 200);
+  });
+
+  window.addEventListener('resize', function() {
+    if (window.innerWidth >= 992) closeSidebarMobile();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": "CATY",
+  "version": "2.1.0",
+  "description": "CATY - Asisten Virtual Kemantren Tegalrejo dengan Knowledge Graph, Anti-Halusinasi, Auto-Learning, Feedback, dan Multi-Provider AI",
+  "main": "index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "caty",
+    "chatbot",
+    "kemantren",
+    "tegalrejo",
+    "yogyakarta",
+    "gemini",
+    "groq",
+    "openrouter",
+    "cerebras",
+    "together",
+    "mistral",
+    "deepseek",
+    "fireworks",
+    "xai",
+    "multi-provider",
+    "rag",
+    "graph-rag",
+    "knowledge-graph",
+    "anti-halusinasi",
+    "auto-learning",
+    "feedback",
+    "analytics",
+    "pwa"
+  ],
+  "author": "Kemantren Tegalrejo",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "adm-zip": "^0.6.1",
+    "bcrypt": "^6.0.0",
+    "compromise": "^14.14.4",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.0",
+    "graphology": "^0.25.4",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.3.0",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1",
+    "vis-data": "^8.0.5",
+    "vis-network": "^10.1.2"
+  }
+}
