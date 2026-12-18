@@ -1,5 +1,44 @@
+# Dependencies
 node_modules/
+
+# Environment & secrets
 .env
+.env.*
+!.env.example
+keys.json
+*.key
+*.pem
+service-account*.json
+credentials.json
+secrets.json
+
+# Data & backups
 tmp/
+temp/
 logs/
+*.log
 data/backups/
+*.bak
+
+# Cache & runtime
+.cache/
+dist/
+build/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Database & uploads (sesuaikan jika perlu)
+*.sqlite
+*.sqlite3
+*.db
+public/uploads/
