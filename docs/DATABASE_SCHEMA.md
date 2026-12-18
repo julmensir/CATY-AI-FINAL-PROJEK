@@ -55,7 +55,7 @@ Berikut adalah daftar relasi antar tabel (Foreign Key) yang menghubungkan seluru
 ## 3. Kompatibilitas dan Keamanan Sistem (Backward Compatibility)
 
 - **Aman untuk Aplikasi Berjalan**: Seluruh constraint relasi menggunakan `ON DELETE SET NULL` atau `ON DELETE CASCADE` sehingga operasi penghapusan data tidak akan melanggar aturan integritas referensial (foreign key violation).
-- **Inisialisasi Otomatis**: Skema database di dalam file `db/schema.sql` dan `db/db_caty.sql` dijalankan otomatis oleh aplikasi saat server dimulai (`index.js`).
+- **Inisialisasi Otomatis**: Skema database di dalam file `db/schema.sql` dijalankan otomatis oleh aplikasi saat server dimulai (`index.js`).
 - **Indeks Kinerja**: Disediakan index pada kolom relasi (seperti `idx_messages_session`, `idx_chunks_knowledge`, dll) agar performa query tetap cepat meskipun data percakapan warga mencapai ribuan baris.
 
 ---

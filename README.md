@@ -79,19 +79,15 @@ CATY adalah asisten virtual yang membantu warga mendapatkan informasi mengenai l
    # API keys provider lain sesuai kebutuhan
    ```
 
-6. **Jalankan migrasi/inisialisasi database** (opsional jika menggunakan DB):
-
-   ```bash
-   node scripts/migrate.js
-   ```
-
-7. **Mulai server**:
+6. **Mulai server**:
 
    ```bash
    npm start
    ```
 
-8. Aplikasi akan tersedia di `http://localhost:3000` (atau port yang ditetapkan). Akses dashboard admin di `http://localhost:3000/admin`.
+   > **Catatan**: Skema tabel database PostgreSQL (`db/schema.sql`) akan dibuat/disinkronkan secara otomatis oleh aplikasi saat server pertama kali dijalankan.
+
+7. Aplikasi akan tersedia di `http://localhost:3000` (atau port yang ditetapkan). Akses dashboard admin di `http://localhost:3000/admin`.
 
 ---
 
